@@ -42,12 +42,25 @@ CREATE TABLE IF NOT EXISTS fag (
     fag_identifikasjon TEXT
 );
 
+CREATE TABLE IF NOT EXISTS adresse (
+    postnummer INTEGER PRIMARY KEY,
+    poststed TEXT,
+    gatenavn TEXT,
+    gatenummer INTEGER
+);
+
 CREATE TABLE IF NOT EXISTS time (
     time_id INTEGER PRIMARY KEY AUTO_INCREMENT,
     rom TEXT,
     er_godtatt INTEGER,
     fag_id INTEGER,
     FOREIGN KEY (fag_id) REFERENCES fag(fag_id)
+);
+
+CREATE TABLE IF NOT EXISTS utstyr (
+    utstyr_id INTEGER PRIMARY KEY AUTO_INCREMENT,
+    datamodell TEXT,
+    oprativsystem TEXT
 );
 
 CREATE TABLE IF NOT EXISTS bruker (
@@ -57,8 +70,13 @@ CREATE TABLE IF NOT EXISTS bruker (
     brukernavn TEXT UNIQUE,
     passord TEXT,
     epost TEXT,
+    telefonnummer TEXT,
     rolle_id INTEGER,
-    FOREIGN KEY (rolle_id) REFERENCES rolle(rolle_id)
+    postnummer INTEGER,
+    utstyr_id INTEGER,
+    FOREIGN KEY (rolle_id) REFERENCES rolle(rolle_id),
+    FOREIGN KEY (postnummer) REFERENCES adresse(postnummer),
+    FOREIGN KEY (utstyr_id) REFERENCES utstyr(utstyr_id)
 );
 
 CREATE TABLE IF NOT EXISTS fag_bruker (
@@ -131,6 +149,14 @@ function reqTeacherOrAdmin_(req, res, next) { //user must be logd in and have a 
   next(); //if they are logd in, then let them continue
 }
 
+function requireIT_(req, res, next) { //user must be logd in and have a session
+
+    if (!req.session.sessionUser_ || req.session.sessionUser_.role_ !== 'IT-department') {//if user dosn't have a session
+    return res.status("403").json({message: "Access denied! IT-access only access only!!"}); //redirect to /index.html
+    }
+  next(); //if they are logd in, then let them continue
+}
+
 app.post('/login_', async (req,res) => { //users with an account can log in
     const { inUsername_, inPassword_} = req.body;  //get the username, password and nickname from the form in index.html
 
@@ -187,7 +213,18 @@ app.get('/api/users_', requireLogin_, reqTeacherOrAdmin_, async (req, res) => { 
     }
 });
 
-app.get('/api/myInfo', requireLogin_, async (req, res) => {
+app.get('/api/dataInfo_', requireLogin_, requireIT_, async (req, res) => { //example of a simple route where all users are shown
+    try {
+        const [rows] = await pool.query(`SELECT datamodell, oprativsystem FROM utstyr`
+        );
+        res.json(rows);
+    } catch (error_) {
+        console.log(error_);
+        res.status(500).json({ error: "Failed to fetch datainfo"});
+    }
+});
+
+app.get('/api/myInfo_', requireLogin_, async (req, res) => {
     try {
         const [rows_] = await pool.query(
             `SELECT b.bruker_id, b.fornavn, b.etternavn, b.brukernavn, b.epost, r.navn
@@ -217,8 +254,27 @@ app.get('/api/roles_', requireLogin_, requireAdmin_, async (req, res) => {
 
 app.post('/api/createUser_', requireLogin_, requireAdmin_, async (req, res) => { //adds new users to database
     const {username_, password_, firstname_, lastname_, email_, roleId_ } = req.body;
+
+    var firstThree_ = firstname_.substring(0,3); //gets the first three letters from firstname
+    var lastThree_ = lastname_.substring(0,3); //gets the first three letters from lastname
+    let newUsername_ = firstThree_ + lastThree_; //puts the letters together to form username
+
+    // if username is taken, add an incrementing number to the end until its free
+    let counter_ = 1;
+    let usernameToCheck_ = newUsername_;
+    while (true) {
+        const [existing_] = await pool.query(
+            'SELECT bruker_id FROM bruker WHERE brukernavn = ?', [usernameToCheck_]
+        );
+        if (existing_.length === 0) break; // username is free
+        usernameToCheck_ = newUsername_ + counter_; // e.g. olanor1, olanor2...
+        counter_++;
+    }
+    newUsername_ = usernameToCheck_;
+    console.log(newUsername_);
+
     const [existing_] = await pool.query(
-        'SELECT bruker_id FROM bruker WHERE brukernavn = ?', [username_] //checkjs if username is availeble
+        'SELECT bruker_id FROM bruker WHERE brukernavn = ?', [newUsername_] //checkjs if username is availeble
     );
 
     if (existing_.length > 0) {
@@ -229,7 +285,7 @@ app.post('/api/createUser_', requireLogin_, requireAdmin_, async (req, res) => {
         const hash_ = await bcrypt.hash(password_, 10) //inrypts the password using saltrounds and hashing
         const [stmt_] = await pool.execute( //cheking multiple rows, so use []. (Query = get, execute = do)
         'INSERT INTO bruker (brukernavn, passord, fornavn, etternavn, epost, rolle_id) VALUES (?, ?, ?, ?, ?, ?)', 
-      [username_, hash_, firstname_, lastname_, email_ ?? null, roleId_ ?? null] // Mariadb uses [varible] insted of run/get to send querys to/from database 
+      [newUsername_, hash_, firstname_, lastname_, email_ ?? null, roleId_ ?? null] // Mariadb uses [varible] insted of run/get to send querys to/from database 
     );
     res.status(201).json({ message: "New user added", id: stmt_.insertId }); //lets user know they where added sucsesfully
   } catch (error){ //if an error happens

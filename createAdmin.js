@@ -1,3 +1,5 @@
+// Setter opp en admin bruker ved å kjøre node createAdmin.js i consollen (skrevet fullstendig av KI)
+
 const bcrypt = require('bcrypt');
 const mysql = require('mysql2/promise');
 

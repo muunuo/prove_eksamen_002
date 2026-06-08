@@ -1,0 +1,208 @@
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+        :root {
+            --bg:        #0f1117;
+            --surface:   #181c26;
+            --border:    #2a2f3e;
+            --accent:    #4f8ef7;
+            --danger:    #e05252;
+            --success:   #3ecf8e;
+            --warn:      #f0a500;
+            --text:      #e2e8f0;
+            --muted:     #7a8499;
+            --mono:      'IBM Plex Mono', monospace;
+            --sans:      'IBM Plex Sans', sans-serif;
+        }
+ 
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+ 
+        /* ── TOPBAR ── */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            height: 56px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo_ {
+            font-family: var(--mono);
+            font-size: .85rem;
+            letter-spacing: .12em;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+        .header_right_ {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+        .badge_role_ {
+            font-family: var(--mono);
+            font-size: .72rem;
+            padding: .25rem .6rem;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+        .role_admin    { background: rgba(79,142,247,.15); color: var(--accent); border: 1px solid var(--accent); }
+        .role_teacher  { background: rgba(240,165,0,.12);  color: var(--warn);   border: 1px solid var(--warn); }
+        .role_student  { background: rgba(62,207,142,.12); color: var(--success);border: 1px solid var(--success); }
+        .username_text_ { font-size: .85rem; color: var(--muted); }
+ 
+        button.logout_btn_ {
+            font-family: var(--mono);
+            font-size: .72rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: .3rem .8rem;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: border-color .2s, color .2s;
+        }
+        button.logout_btn_:hover { border-color: var(--danger); color: var(--danger); }
+ 
+        /* ── LAYOUT ── */
+        main {
+            max-width: 1100px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+ 
+        .section_title_ {
+            font-family: var(--mono);
+            font-size: .7rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 1.2rem;
+        }
+ 
+        /* ── CARD ── */
+        .card_ {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card_ h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            padding-bottom: .7rem;
+            border-bottom: 1px solid var(--border);
+        }
+ 
+        /* ── TABLE ── */
+        .table_wrap_ { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .875rem;
+        }
+        thead th {
+            font-family: var(--mono);
+            font-size: .68rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-align: left;
+            padding: .6rem .8rem;
+            border-bottom: 1px solid var(--border);
+        }
+        tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: rgba(255,255,255,.025); }
+        tbody td { padding: .65rem .8rem; }
+        .role_pill_ {
+            font-family: var(--mono);
+            font-size: .68rem;
+            padding: .2rem .5rem;
+            border-radius: 3px;
+            text-transform: uppercase;
+        }
+ 
+        /* ── FORMS ── */
+        .form_grid_ {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .form_group_ { display: flex; flex-direction: column; gap: .4rem; }
+        label {
+            font-family: var(--mono);
+            font-size: .7rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        input, select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text);
+            padding: .55rem .75rem;
+            font-family: var(--sans);
+            font-size: .875rem;
+            transition: border-color .2s;
+            outline: none;
+        }
+        input:focus, select:focus { border-color: var(--accent); }
+        select option { background: var(--surface); }
+ 
+        .btn_ {
+            font-family: var(--mono);
+            font-size: .78rem;
+            letter-spacing: .06em;
+            padding: .55rem 1.2rem;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+        .btn_:hover { opacity: .85; }
+        .btn_primary_  { background: var(--accent);   color: #fff; }
+        .btn_success_  { background: var(--success);  color: #0f1117; }
+        .btn_danger_   { background: var(--danger);   color: #fff; }
+        .btn_ghost_    { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+        .btn_small_    { padding: .3rem .65rem; font-size: .7rem; }
+ 
+        .form_actions_ {
+            margin-top: 1.2rem;
+            display: flex;
+            gap: .75rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+ 
+        /* ── FEEDBACK ── */
+        .msg_ {
+            font-family: var(--mono);
+            font-size: .78rem;
+            padding: .5rem .9rem;
+            border-radius: 4px;
+            display: none;
+        }
+        .msg_ok_  { background: rgba(62,207,142,.12); color: var(--success); border: 1px solid var(--success); }
+        .msg_err_ { background: rgba(224,82,82,.12);  color: var(--danger);  border: 1px solid var(--danger); }
+ 
+        /* ── HIDDEN ── */
+        .hidden_ { display: none !important; }
+ 
+        /* ── EDIT ROW inline ── */
+        .edit_inline_ input, .edit_inline_ select {
+            padding: .3rem .5rem;
+            font-size: .82rem;
+            width: 100%;
+        }
